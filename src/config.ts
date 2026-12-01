@@ -45,7 +45,7 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): StorageConfig 
     if (!rootPassword) missing.push('STORAGE_ROOT_PASSWORD');
 
     if (missing.length > 0) {
-        throw new ConfigError(`Faltan variables de entorno del servidor de ficheros: ${missing.join(', ')}. Cópialas de storage/.env.example.`);
+        throw new ConfigError(`Faltan variables de entorno del servidor de ficheros: ${missing.join(', ')}. Cópialas de .env.example.`);
     }
 
     // Mismos mínimos que MinIO
