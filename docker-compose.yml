@@ -6,8 +6,8 @@
 services:
   storage:
     build: .
-    image: ${STORAGE_IMAGE:-spotter-storage:local}
-    container_name: spotter-storage
+    image: ${SPOTTER_IMAGE:-spotter-image:local}
+    container_name: spotter-image
     restart: unless-stopped
     environment:
       # Sin usuario o contraseña, docker compose ni siquiera arranca y dice qué falta
@@ -30,4 +30,4 @@ services:
 
 volumes:
   storage-data:
-    name: spotter-storage-data
+    name: spotter-image-data

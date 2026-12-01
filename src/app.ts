@@ -62,7 +62,7 @@ export const createStorageServer = (config: StorageConfig, store: Store): Server
 
 const handle = async (config: StorageConfig, store: Store, req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const requestId = randomBytes(8).toString('hex').toUpperCase();
-    res.setHeader('Server', 'SpotterStorage');
+    res.setHeader('Server', 'SpotterImage');
     res.setHeader('x-amz-request-id', requestId);
     res.setHeader('X-Content-Type-Options', 'nosniff');
 

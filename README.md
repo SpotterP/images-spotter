@@ -1,4 +1,4 @@
-# Servidor de ficheros de Spotter
+# spotter-image: servidor de ficheros de Spotter
 
 Servidor propio para guardar las fotos y los GIFs de los ejercicios. Funciona como **MinIO**: habla el protocolo **S3**, así que la API
 lo usa con el SDK oficial de AWS (`@aws-sdk/client-s3`) igual que usaría MinIO o Amazon S3. Corre en un solo contenedor de Docker, con
@@ -54,7 +54,7 @@ Están explicadas en [.env.example](.env.example). Las importantes:
 En local, sin Docker:
 
 ```bash
-cd storage-spotter
+cd spotter-image
 npm install
 STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DIR=./data npm run dev
 ```
@@ -62,7 +62,7 @@ STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DI
 Con Docker (solo el servidor de ficheros):
 
 ```bash
-cd storage-spotter
+cd spotter-image
 cp .env.example .env        # y cambia la contraseña
 docker compose up -d --build
 curl http://localhost:9000/minio/health/live
@@ -99,8 +99,8 @@ Se añade el servicio junto a los que ya hay, sin tocarlos, y la API espera a qu
 ```yaml
 services:
   storage:
-    image: ${STORAGE_IMAGE:-spotter-storage:local}
-    build: ./storage-spotter
+    image: ${SPOTTER_IMAGE:-ghcr.io/spotterp/spotter-image:dev}
+    build: ./spotter-image
     restart: unless-stopped
     environment:
       STORAGE_ROOT_USER: ${STORAGE_ROOT_USER:?Falta STORAGE_ROOT_USER}
@@ -134,10 +134,10 @@ Los datos están en el volumen. Copia en un `.tar.gz` (en el directorio actual) 
 
 ```bash
 # Copia
-docker run --rm -v spotter-storage-data:/data:ro -v "$(pwd)":/backup alpine:3.20 tar czf /backup/storage-$(date +%F).tar.gz -C /data .
+docker run --rm -v spotter-image-data:/data:ro -v "$(pwd)":/backup alpine:3.20 tar czf /backup/spotter-image-$(date +%F).tar.gz -C /data .
 
 # Restaurar (con el servidor parado, en un volumen vacío)
-docker run --rm -v spotter-storage-data:/data -v "$(pwd)":/backup alpine:3.20 tar xzf /backup/storage-AAAA-MM-DD.tar.gz -C /data
+docker run --rm -v spotter-image-data:/data -v "$(pwd)":/backup alpine:3.20 tar xzf /backup/spotter-image-AAAA-MM-DD.tar.gz -C /data
 ```
 
 En Git Bash de Windows, delante del comando hay que poner `MSYS_NO_PATHCONV=1` para que no cambie las rutas `/data` y `/backup`.
