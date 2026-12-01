@@ -1,5 +1,5 @@
 {
-    "name": "spotter-image",
+    "name": "images-spotter",
     "version": "1.0.0",
     "description": "Servidor de ficheros propio de Spotter, compatible con S3 (como MinIO), para las fotos y GIFs de los ejercicios",
     "main": "build/server.js",

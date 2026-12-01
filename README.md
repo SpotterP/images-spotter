@@ -1,4 +1,4 @@
-# spotter-image: servidor de ficheros de Spotter
+# images-spotter: servidor de ficheros de Spotter
 
 Servidor propio para guardar las fotos y los GIFs de los ejercicios. Funciona como **MinIO**: habla el protocolo **S3**, así que la API
 lo usa con el SDK oficial de AWS (`@aws-sdk/client-s3`) igual que usaría MinIO o Amazon S3. Corre en un solo contenedor de Docker, con
@@ -54,7 +54,7 @@ Están explicadas en [.env.example](.env.example). Las importantes:
 En local, sin Docker:
 
 ```bash
-cd spotter-image
+cd images-spotter
 npm install
 STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DIR=./data npm run dev
 ```
@@ -62,7 +62,7 @@ STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DI
 Con Docker (solo el servidor de ficheros):
 
 ```bash
-cd spotter-image
+cd images-spotter
 cp .env.example .env        # y cambia la contraseña
 docker compose up -d --build
 curl http://localhost:9000/minio/health/live
@@ -99,8 +99,8 @@ Se añade el servicio junto a los que ya hay, sin tocarlos, y la API espera a qu
 ```yaml
 services:
   storage:
-    image: ${SPOTTER_IMAGE:-ghcr.io/spotterp/spotter-image:dev}
-    build: ./spotter-image
+    image: ${SPOTTER_IMAGE:-ghcr.io/spotterp/images-spotter:dev}
+    build: ./images-spotter
     restart: unless-stopped
     environment:
       STORAGE_ROOT_USER: ${STORAGE_ROOT_USER:?Falta STORAGE_ROOT_USER}
