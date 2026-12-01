@@ -81,7 +81,7 @@ describe('servidor de ficheros (S3)', () => {
     let s3: S3Client;
 
     before(async () => {
-        root = await fs.mkdtemp(path.join(os.tmpdir(), 'spotter-storage-'));
+        root = await fs.mkdtemp(path.join(os.tmpdir(), 'spotter-image-'));
         server = await run(path.join(root, 'data'));
         s3 = client(server.url);
     });
