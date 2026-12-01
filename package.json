@@ -13,7 +13,8 @@
         "build": "tsc",
         "start": "node build/server.js",
         "lint": "oxlint src test",
-        "test": "node --import tsx --test test/*.test.ts"
+        "test": "node --import tsx --test test/*.test.ts",
+        "prepare": "git config core.hooksPath .githooks || true"
     },
     "author": "",
     "license": "MIT",

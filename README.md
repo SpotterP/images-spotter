@@ -54,7 +54,7 @@ Están explicadas en [.env.example](.env.example). Las importantes:
 En local, sin Docker:
 
 ```bash
-cd storage
+cd storage-spotter
 npm install
 STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DIR=./data npm run dev
 ```
@@ -62,7 +62,7 @@ STORAGE_ROOT_USER=spotter STORAGE_ROOT_PASSWORD=contrasena-larga STORAGE_DATA_DI
 Con Docker (solo el servidor de ficheros):
 
 ```bash
-cd storage
+cd storage-spotter
 cp .env.example .env        # y cambia la contraseña
 docker compose up -d --build
 curl http://localhost:9000/minio/health/live
@@ -100,7 +100,7 @@ Se añade el servicio junto a los que ya hay, sin tocarlos, y la API espera a qu
 services:
   storage:
     image: ${STORAGE_IMAGE:-spotter-storage:local}
-    build: ./backend-spotter/storage
+    build: ./storage-spotter
     restart: unless-stopped
     environment:
       STORAGE_ROOT_USER: ${STORAGE_ROOT_USER:?Falta STORAGE_ROOT_USER}
