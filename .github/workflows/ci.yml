@@ -1,21 +1,19 @@
 name: CI
 
-# En dev, cada commit deja una imagen nueva: es lo que se despliega en ese entorno.
-# En un pull request contra dev solo se comprueba que compila y pasa el lint: no se publica nada.
-# Cuando pasemos a main, el disparador cambiará a tags de versión.
+# Pull requests contra dev y main ejecutan lint, build y tests sin publicar imagen.
+# Cada push a dev publica :dev y :sha-<corto>; cada push/merge a main publica :latest y :sha-<corto>.
+# Al publicar una nueva :dev o :latest, GHCR mueve esa etiqueta a la versión nueva y la anterior conserva su :sha-<corto>.
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   pull_request:
-    branches: [dev]
+    branches: [dev, main]
 
-# Los pushes se encolan en vez de pisarse: cada commit publica su tag sha-<corto>
-# y `dev` queda siempre en el último que termine.
-# GitHub puede descartar un run aún encolado si llegan varios pushes de golpe;
-# lo que no se pierde nunca es que `dev` acabe en el commit más nuevo.
+# En pull requests se cancelan runs viejos del mismo ref; en pushes a dev/main se encolan
+# para no cortar publicaciones y asegurar que :dev / :latest queden en el último commit.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -26,6 +24,7 @@ jobs:
   verify:
     name: Lint, build and test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -42,10 +41,11 @@ jobs:
 
   image:
     name: Build and push image
-    # La imagen solo se publica cuando algo entra en dev, nunca desde un pull request.
-    if: github.event_name == 'push'
+    # La imagen solo se publica en push a main (:latest) o dev (:dev), nunca en pull requests.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -57,6 +57,11 @@ jobs:
         run: |
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "sha_short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=dev" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
@@ -77,5 +82,7 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           tags: |
-            ${{ steps.image.outputs.name }}:dev
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
             ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.sha_short }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
